@@ -1,17 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { PencilLine as Pencil2, Trash2 } from 'lucide-react'
 import { FinancialRecord } from '@/types'
 import { formatShortDate, formatCurrency } from '@/lib/utils'
 import EmptyState from '@/components/shared/EmptyState'
@@ -82,68 +72,96 @@ export default function RecordsTable({ records, onEdit, onDelete, isAdmin }: Rec
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Amount</TableHead>
-            <TableHead>Notes</TableHead>
-            <TableHead>Created By</TableHead>
-            {isAdmin && <TableHead>Actions</TableHead>}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {records.map((record) => {
-            const truncatedNotes = record.notes.length > 40
-              ? `${record.notes.substring(0, 40)}...`
-              : record.notes
-
-            return (
-              <TableRow key={record._id}>
-                <TableCell>{formatShortDate(record.date)}</TableCell>
-                <TableCell className="capitalize">{record.category}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant={record.type === 'income' ? 'default' : 'destructive'}
-                    className={record.type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}
+      <div className="bg-white rounded-2xl border border-zinc-100 overflow-hidden shadow-sm">
+        <table className="w-full">
+          <thead className="bg-zinc-50 border-b border-zinc-100">
+            <tr>
+              <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Date</th>
+              <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Category</th>
+              <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Type</th>
+              <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Amount</th>
+              <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Notes</th>
+              <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Created By</th>
+              {isAdmin && (
+                <th className="text-left text-xs font-medium text-zinc-500 uppercase tracking-wide px-4 py-3">Actions</th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record) => {
+              const isIncome = record.type === 'income'
+              const truncatedNotes =
+                record.notes.length > 40 ? `${record.notes.substring(0, 40)}...` : record.notes
+              const initials = record.createdBy?.name
+                ?.split(' ')
+                .map((n) => n[0])
+                .join('')
+                .toUpperCase()
+              return (
+                <tr key={record._id} className="hover:bg-zinc-50/80 transition-colors">
+                  <td className="text-xs text-zinc-400 px-4 py-3.5 border-b border-zinc-50">
+                    {formatShortDate(record.date)}
+                  </td>
+                  <td className="text-sm text-zinc-800 font-medium px-4 py-3.5 border-b border-zinc-50 capitalize">
+                    {record.category}
+                  </td>
+                  <td className="text-sm px-4 py-3.5 border-b border-zinc-50">
+                    <span
+                      className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${
+                        isIncome
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-red-50 text-red-700'
+                      }`}
+                    >
+                      {record.type}
+                    </span>
+                  </td>
+                  <td className={`text-sm font-semibold num px-4 py-3.5 border-b border-zinc-50 ${isIncome ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {isIncome ? '+' : '-'}
+                    {formatCurrency(record.amount)}
+                  </td>
+                  <td
+                    className="text-xs text-zinc-400 px-4 py-3.5 border-b border-zinc-50 max-w-[160px] truncate"
+                    title={record.notes.length > 40 ? record.notes : undefined}
                   >
-                    {record.type}
-                  </Badge>
-                </TableCell>
-                <TableCell className={`font-medium ${record.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                  {record.type === 'income' ? '+' : '-'}{formatCurrency(record.amount)}
-                </TableCell>
-                <TableCell title={record.notes.length > 40 ? record.notes : undefined}>
-                  {truncatedNotes}
-                </TableCell>
-                <TableCell>{record.createdBy.name}</TableCell>
-                {isAdmin && (
-                  <TableCell>
-                    <div className="flex space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEditClick(record)}
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteClick(record._id)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                    {truncatedNotes}
+                  </td>
+                  <td className="text-sm text-zinc-700 px-4 py-3.5 border-b border-zinc-50">
+                    <div className="flex items-center gap-2">
+                      <div className="h-7 w-7 rounded-full bg-zinc-100 text-zinc-600 text-[10px] font-medium flex items-center justify-center">
+                        {initials || 'U'}
+                      </div>
+                      <span className="text-sm text-zinc-700">{record.createdBy?.name}</span>
                     </div>
-                  </TableCell>
-                )}
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
+                  </td>
+                  {isAdmin && (
+                    <td className="text-sm text-zinc-700 px-4 py-3.5 border-b border-zinc-50">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEditClick(record)}
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100"
+                          aria-label="Edit record"
+                        >
+                          <Pencil2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteClick(record._id)}
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50"
+                          aria-label="Delete record"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
 
       <ConfirmDialog
         open={deleteConfirmOpen}

@@ -1,19 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { Badge } from '@/components/ui/badge'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { FinancialRecord } from '@/types'
 import { formatShortDate, formatCurrency } from '@/lib/utils'
 import EmptyState from '@/components/shared/EmptyState'
 import { FileText } from 'lucide-react'
+import ChartCard from '@/components/shared/ChartCard'
 
 interface RecentRecordsTableProps {
   records: FinancialRecord[]
@@ -22,58 +14,65 @@ interface RecentRecordsTableProps {
 export default function RecentRecordsTable({ records }: RecentRecordsTableProps) {
   if (!records || records.length === 0) {
     return (
-      <div className="h-64 flex items-center justify-center">
-        <EmptyState
-          title="No recent transactions"
-          description="Your recent financial records will appear here."
-          icon={FileText}
-        />
-      </div>
+      <ChartCard
+        title="Recent Transactions"
+        action={
+          <Link href="/records" className="text-xs text-violet-600 hover:underline">
+            View all
+          </Link>
+        }
+      >
+        <div className="h-64 flex items-center justify-center">
+          <EmptyState
+            title="No recent transactions"
+            description="Your recent financial records will appear here."
+            icon={FileText}
+          />
+        </div>
+      </ChartCard>
     )
   }
 
   const displayRecords = records.slice(0, 5)
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold">Recent Transactions</h3>
-        <Link
-          href="/records"
-          className="text-sm text-blue-600 hover:text-blue-800"
-        >
+    <ChartCard
+      title="Recent Transactions"
+      action={
+        <Link href="/records" className="text-xs text-violet-600 hover:underline">
           View all
         </Link>
+      }
+    >
+      <div>
+        {displayRecords.map((record, index) => {
+          const isIncome = record.type === 'income'
+          return (
+            <div
+              key={record._id}
+              className={`flex items-center gap-3 py-2.5 ${
+                index === displayRecords.length - 1 ? '' : 'border-b border-zinc-50'
+              }`}
+            >
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium ${
+                  isIncome ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                }`}
+              >
+                {record.category?.charAt(0)?.toUpperCase() || 'C'}
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-zinc-800 capitalize">{record.category}</p>
+                <p className="text-xs text-zinc-400">{formatShortDate(record.date)}</p>
+              </div>
+              <div className={`text-sm font-semibold num ${isIncome ? 'text-emerald-600' : 'text-red-600'}`}>
+                {isIncome ? '+' : '-'}
+                {formatCurrency(record.amount)}
+              </div>
+            </div>
+          )
+        })}
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {displayRecords.map((record) => (
-            <TableRow key={record._id}>
-              <TableCell>{formatShortDate(record.date)}</TableCell>
-              <TableCell className="capitalize">{record.category}</TableCell>
-              <TableCell>
-                <Badge
-                  variant={record.type === 'income' ? 'default' : 'destructive'}
-                  className={record.type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}
-                >
-                  {record.type}
-                </Badge>
-              </TableCell>
-              <TableCell className={`text-right font-medium ${record.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                {record.type === 'income' ? '+' : '-'}{formatCurrency(record.amount)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    </ChartCard>
   )
 }

@@ -1,5 +1,4 @@
 import { LucideIcon } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 interface StatCardProps {
@@ -8,32 +7,40 @@ interface StatCardProps {
   subtitle?: string
   icon: LucideIcon
   accentColor: 'green' | 'red' | 'blue' | 'purple'
+  valueClassName?: string
 }
 
 const accentClasses = {
-  green: 'bg-emerald-500',
-  red: 'bg-red-500',
-  blue: 'bg-blue-500',
-  purple: 'bg-purple-500',
+  green: 'bg-emerald-50 text-emerald-600',
+  red: 'bg-red-50 text-red-600',
+  blue: 'bg-blue-50 text-blue-600',
+  purple: 'bg-violet-50 text-violet-600',
 }
 
-export default function StatCard({ title, value, subtitle, icon: Icon, accentColor }: StatCardProps) {
+export default function StatCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  accentColor,
+  valueClassName,
+}: StatCardProps) {
   return (
-    <Card className="hover:border-gray-300 transition-colors">
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <p className="text-3xl font-semibold text-gray-900 mt-1">{value}</p>
-            {subtitle && (
-              <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
-            )}
-          </div>
-          <div className={cn('w-12 h-12 rounded-full flex items-center justify-center', accentClasses[accentColor])}>
-            <Icon className="w-6 h-6 text-white" />
-          </div>
+    <div className="bg-white rounded-2xl border border-zinc-100 p-6 flex flex-col gap-4 shadow-sm">
+      <div className="flex items-start justify-between">
+        <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide">{title}</p>
+        <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center', accentClasses[accentColor])}>
+          <Icon className="w-5 h-5" />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      <div>
+        <div className={cn('text-2xl font-semibold text-zinc-900 num', valueClassName)}>
+          {value}
+        </div>
+        {subtitle && (
+          <p className="text-xs text-zinc-400 mt-1">{subtitle}</p>
+        )}
+      </div>
+    </div>
   )
 }

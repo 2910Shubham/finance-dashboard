@@ -45,23 +45,23 @@ export default function DashboardPage() {
     loadData()
   }, [fetchSummary, fetchCategories, fetchTrends, fetchRecent])
 
-  const today = formatDate(new Date().toISOString())
+  const today = new Date().toISOString()
 
   return (
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle={`Overview as of ${today}`}
+        subtitle={`Overview as of ${formatDate(today)}`}
       />
 
       {loading ? (
         <>
           <LoadingSkeleton type="cards" />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-8">
             <LoadingSkeleton type="chart" />
             <LoadingSkeleton type="chart" />
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
             <LoadingSkeleton type="chart" />
             <div className="h-64">
               <LoadingSkeleton type="table" rows={5} />
@@ -71,15 +71,24 @@ export default function DashboardPage() {
       ) : (
         <>
           {summary && <SummaryCards summary={summary} />}
+          <div className="border-t border-zinc-100 my-4 md:my-6" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <MonthlyTrendChart data={trends} />
-            <CategoryBreakdownChart data={categories} />
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
+            <div className="lg:col-span-3">
+              <MonthlyTrendChart data={trends} />
+            </div>
+            <div className="lg:col-span-2">
+              <CategoryBreakdownChart data={categories} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <NetBalanceChart data={trends} />
-            {recent && <RecentRecordsTable records={recent.data} />}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6 mt-4 md:mt-6">
+            <div className="lg:col-span-3">
+              <NetBalanceChart data={trends} />
+            </div>
+            <div className="lg:col-span-2">
+              {recent && <RecentRecordsTable records={recent.data} />}
+            </div>
           </div>
         </>
       )}

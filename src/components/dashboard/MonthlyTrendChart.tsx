@@ -14,19 +14,20 @@ import { MonthlyTrend } from '@/types'
 import { formatCurrency } from '@/lib/utils'
 import EmptyState from '@/components/shared/EmptyState'
 import { BarChart3 } from 'lucide-react'
+import ChartCard from '@/components/shared/ChartCard'
 
 interface MonthlyTrendChartProps {
   data: MonthlyTrend[]
 }
 
-function formatAbbreviated(value: number): string {
+function formatYAxis(value: number): string {
   if (value >= 100000) {
     return `₹${(value / 100000).toFixed(1)}L`
   }
   if (value >= 1000) {
-    return `₹${(value / 1000).toFixed(1)}K`
+    return `₹${(value / 1000).toFixed(0)}k`
   }
-  return formatCurrency(value)
+  return `₹${value}`
 }
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -36,12 +37,16 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     const net = income - expense
 
     return (
-      <div className="bg-white p-3 border rounded-lg shadow-lg">
-        <p className="font-medium">{label}</p>
-        <p className="text-green-600">Income: {formatCurrency(income)}</p>
-        <p className="text-red-600">Expense: {formatCurrency(expense)}</p>
-        <p className={`font-medium ${net >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-          Net: {formatCurrency(net)}
+      <div className="bg-zinc-900 text-white text-xs rounded-xl px-3 py-2 shadow-xl">
+        <p className="font-semibold mb-1">{label}</p>
+        <p className="text-emerald-300">
+          Income: <span className="num">{formatCurrency(income)}</span>
+        </p>
+        <p className="text-rose-300">
+          Expense: <span className="num">{formatCurrency(expense)}</span>
+        </p>
+        <p className={net >= 0 ? 'text-emerald-300' : 'text-rose-300'}>
+          Net: <span className="num">{formatCurrency(net)}</span>
         </p>
       </div>
     )
@@ -50,48 +55,57 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 }
 
 export default function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
-  if (!data || data.length === 0) {
-    return (
-      <div className="h-80 flex items-center justify-center">
-        <EmptyState
-          title="No data available"
-          description="Add some financial records to see monthly trends."
-          icon={BarChart3}
-        />
-      </div>
-    )
-  }
-
   return (
-    <div>
-      <h3 className="text-lg font-semibold mb-4">Monthly Overview</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <AreaChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis tickFormatter={formatAbbreviated} />
-          <Tooltip content={<CustomTooltip />} />
-          <Legend />
-          <Area
-            type="monotone"
-            dataKey="income"
-            stackId="1"
-            stroke="#10b981"
-            fill="#10b981"
-            fillOpacity={0.6}
-            name="Income"
+    <ChartCard title="Monthly Overview" subtitle="Income vs expenses over time">
+      {!data || data.length === 0 ? (
+        <div className="h-[280px] flex items-center justify-center">
+          <EmptyState
+            title="No data available"
+            description="Add some financial records to see monthly trends."
+            icon={BarChart3}
           />
-          <Area
-            type="monotone"
-            dataKey="expense"
-            stackId="1"
-            stroke="#ef4444"
-            fill="#ef4444"
-            fillOpacity={0.6}
-            name="Expense"
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={280}>
+          <AreaChart data={data}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fontSize: 11, fill: '#a1a1aa' }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              tick={{ fontSize: 11, fill: '#a1a1aa' }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={formatYAxis}
+            />
+            <Tooltip content={<CustomTooltip />} />
+            <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+            <Area
+              type="monotone"
+              dataKey="income"
+              stroke="#10b981"
+              fill="#10b981"
+              fillOpacity={0.08}
+              strokeWidth={2}
+              dot={false}
+              name="Income"
+            />
+            <Area
+              type="monotone"
+              dataKey="expense"
+              stroke="#f43f5e"
+              fill="#f43f5e"
+              fillOpacity={0.08}
+              strokeWidth={2}
+              dot={false}
+              name="Expense"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      )}
+    </ChartCard>
   )
 }

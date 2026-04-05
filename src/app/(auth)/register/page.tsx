@@ -6,10 +6,6 @@ import Link from 'next/link'
 import { z } from 'zod'
 import axios from 'axios'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 const registerSchema = z.object({
   name: z.string().min(2).max(50),
@@ -51,68 +47,81 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Finance Dashboard</CardTitle>
-          <p className="text-muted-foreground">Create your account</p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="Enter your full name"
-                required
-              />
-            </div>
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 w-full max-w-sm">
+        <div className="mb-8">
+          <div className="w-8 h-8 bg-violet-500 rounded-lg mb-4" />
+          <h1 className="text-xl font-semibold text-white">Finance Dashboard</h1>
+          <p className="text-sm text-zinc-400">Create your account</p>
+        </div>
 
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                placeholder="Enter your email"
-                required
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={formData.password}
-                onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                placeholder="Minimum 6 characters"
-                required
-              />
-            </div>
-
-            {error && (
-              <p className="text-sm text-red-600">{error}</p>
-            )}
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </form>
-
-          <div className="mt-4 text-center">
-            <p className="text-sm text-muted-foreground">
-              Already have an account?{' '}
-              <Link href="/login" className="text-blue-600 hover:text-blue-800">
-                Sign in
-              </Link>
-            </p>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="name" className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1 block">
+              Name
+            </label>
+            <input
+              id="name"
+              value={formData.name}
+              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              placeholder="Enter your full name"
+              required
+              className="w-full bg-zinc-800 border border-zinc-700 text-white placeholder:text-zinc-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500"
+            />
           </div>
-        </CardContent>
-      </Card>
+
+          <div>
+            <label htmlFor="email" className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1 block">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={formData.email}
+              onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+              placeholder="Enter your email"
+              required
+              className="w-full bg-zinc-800 border border-zinc-700 text-white placeholder:text-zinc-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1 block">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={formData.password}
+              onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+              placeholder="Minimum 6 characters"
+              required
+              className="w-full bg-zinc-800 border border-zinc-700 text-white placeholder:text-zinc-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500"
+            />
+          </div>
+
+          {error && (
+            <div className="text-xs text-red-400 bg-red-950/40 border border-red-900 rounded-lg px-3 py-2 mt-3">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full bg-violet-600 hover:bg-violet-500 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors mt-6"
+            disabled={loading}
+          >
+            {loading ? 'Creating account...' : 'Create Account'}
+          </button>
+        </form>
+
+        <p className="text-xs text-zinc-500 text-center mt-6">
+          Already have an account?{' '}
+          <Link href="/login" className="text-violet-400 hover:text-violet-300">
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   )
 }

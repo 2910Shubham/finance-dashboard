@@ -4,8 +4,6 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog,
@@ -13,13 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 
 const createRecordSchema = z.object({
   amount: z.number().positive(),
@@ -96,80 +87,100 @@ export default function CreateRecordDialog({ open, onOpenChange, onSuccess }: Cr
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Create Record</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="amount">Amount</Label>
-            <Input
-              id="amount"
-              type="number"
-              step="0.01"
-              value={formData.amount}
-              onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-              placeholder="0.00"
-            />
-            {errors.amount && <p className="text-sm text-red-600 mt-1">{errors.amount}</p>}
+      <DialogContent className="sm:max-w-md p-0 gap-0">
+        <div className="p-6 border-b border-zinc-100">
+          <DialogHeader>
+            <DialogTitle className="text-base">Create Record</DialogTitle>
+          </DialogHeader>
+        </div>
+        <form onSubmit={handleSubmit} className="p-6 pt-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="amount" className="text-xs font-medium text-zinc-600 mb-1 block uppercase tracking-wide">
+                Amount
+              </label>
+              <input
+                id="amount"
+                type="number"
+                step="0.01"
+                value={formData.amount}
+                onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
+                placeholder="0.00"
+                className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 placeholder:text-zinc-300"
+              />
+              {errors.amount && <p className="text-xs text-red-500 mt-1">{errors.amount}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="type" className="text-xs font-medium text-zinc-600 mb-1 block uppercase tracking-wide">
+                Type
+              </label>
+              <select
+                id="type"
+                value={formData.type}
+                onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as 'income' | 'expense' }))}
+                className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400"
+              >
+                <option value="" disabled>
+                  Select type
+                </option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+              {errors.type && <p className="text-xs text-red-500 mt-1">{errors.type}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="category" className="text-xs font-medium text-zinc-600 mb-1 block uppercase tracking-wide">
+                Category
+              </label>
+              <input
+                id="category"
+                value={formData.category}
+                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                placeholder="e.g., salary, groceries"
+                className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 placeholder:text-zinc-300"
+              />
+              {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="date" className="text-xs font-medium text-zinc-600 mb-1 block uppercase tracking-wide">
+                Date
+              </label>
+              <input
+                id="date"
+                type="date"
+                value={formData.date}
+                onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
+                className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400"
+              />
+              {errors.date && <p className="text-xs text-red-500 mt-1">{errors.date}</p>}
+            </div>
+
+            <div className="col-span-2">
+              <label htmlFor="notes" className="text-xs font-medium text-zinc-600 mb-1 block uppercase tracking-wide">
+                Notes
+              </label>
+              <Textarea
+                id="notes"
+                value={formData.notes}
+                onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="Additional notes..."
+                rows={3}
+                className="w-full border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 placeholder:text-zinc-300"
+              />
+              {errors.notes && <p className="text-xs text-red-500 mt-1">{errors.notes}</p>}
+            </div>
           </div>
 
-          <div>
-            <Label htmlFor="type">Type</Label>
-            <Select value={formData.type} onValueChange={(value: 'income' | 'expense') => setFormData(prev => ({ ...prev, type: value }))}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="income">Income</SelectItem>
-                <SelectItem value="expense">Expense</SelectItem>
-              </SelectContent>
-            </Select>
-            {errors.type && <p className="text-sm text-red-600 mt-1">{errors.type}</p>}
-          </div>
-
-          <div>
-            <Label htmlFor="category">Category</Label>
-            <Input
-              id="category"
-              value={formData.category}
-              onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-              placeholder="e.g., salary, groceries"
-            />
-            {errors.category && <p className="text-sm text-red-600 mt-1">{errors.category}</p>}
-          </div>
-
-          <div>
-            <Label htmlFor="date">Date</Label>
-            <Input
-              id="date"
-              type="date"
-              value={formData.date}
-              onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-            />
-            {errors.date && <p className="text-sm text-red-600 mt-1">{errors.date}</p>}
-          </div>
-
-          <div>
-            <Label htmlFor="notes">Notes (optional)</Label>
-            <Textarea
-              id="notes"
-              value={formData.notes}
-              onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-              placeholder="Additional notes..."
-              rows={3}
-            />
-            {errors.notes && <p className="text-sm text-red-600 mt-1">{errors.notes}</p>}
-          </div>
-
-          <div className="flex justify-end space-x-2">
-            <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Creating...' : 'Create'}
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl py-2.5 text-sm font-medium transition-colors mt-6"
+          >
+            {loading ? 'Creating...' : 'Create Record'}
+          </Button>
         </form>
       </DialogContent>
     </Dialog>

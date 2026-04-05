@@ -6,10 +6,8 @@ interface DashboardShellProps {
 
 export default function DashboardShell({ children }: DashboardShellProps) {
   return (
-    <div className="flex-1 overflow-auto p-6">
-      <div className="max-w-7xl mx-auto">
-        {children}
-      </div>
+    <div className="px-4 py-5 md:p-6 max-w-none w-full">
+      {children}
     </div>
   )
 }

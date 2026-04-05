@@ -94,10 +94,14 @@ export default function RecordsPage() {
         subtitle={pagination ? `${pagination.total} total records` : ''}
         action={
           isAdmin && (
-            <Button onClick={() => setCreateDialogOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
+            <button
+              type="button"
+              onClick={() => setCreateDialogOpen(true)}
+              className="bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
               Create Record
-            </Button>
+            </button>
           )
         }
       />

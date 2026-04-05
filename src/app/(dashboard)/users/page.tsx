@@ -85,7 +85,7 @@ export default function UsersPage() {
         title="Users"
         subtitle={`${users.length} total users`}
         action={
-          <Button onClick={() => setCreateDialogOpen(true)}>
+          <Button onClick={() => setCreateDialogOpen(true)} className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Create User
           </Button>
