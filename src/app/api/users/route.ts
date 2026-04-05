@@ -11,6 +11,15 @@ const createUserSchema = z.object({
   role: z.enum(['admin', 'analyst', 'viewer']),
 })
 
+const isDuplicateKeyError = (error: unknown): error is { code: number } => {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: number }).code === 11000
+  )
+}
+
 export async function GET(request: NextRequest) {
   try {
     const authResult = requireRole(request, ['admin'])
@@ -80,7 +89,7 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           message: 'Validation failed',
-          errors: error.errors.map((err) => ({
+          errors: error.issues.map((err) => ({
             field: err.path.join('.'),
             message: err.message,
             value: err.code,
@@ -90,7 +99,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (error.code === 11000) {
+    if (isDuplicateKeyError(error)) {
       return NextResponse.json(
         { success: false, message: 'User with this email already exists' },
         { status: 409 }

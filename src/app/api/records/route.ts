@@ -14,6 +14,15 @@ const createRecordSchema = z.object({
   notes: z.string().max(500).optional(),
 })
 
+const isErrorWithName = (error: unknown): error is { name: string } => {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    typeof (error as { name?: unknown }).name === 'string'
+  )
+}
+
 export async function GET(request: NextRequest) {
   try {
     const authResult = requireRole(request, ['admin', 'analyst', 'viewer'])
@@ -154,7 +163,7 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           message: 'Validation failed',
-          errors: error.errors.map((err) => ({
+          errors: error.issues.map((err) => ({
             field: err.path.join('.'),
             message: err.message,
             value: err.code,
@@ -164,7 +173,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (error.name === 'ValidationError') {
+    if (isErrorWithName(error) && error.name === 'ValidationError') {
       return NextResponse.json(
         { success: false, message: 'Validation failed' },
         { status: 400 }
@@ -178,3 +187,4 @@ export async function POST(request: NextRequest) {
     )
   }
 }
+

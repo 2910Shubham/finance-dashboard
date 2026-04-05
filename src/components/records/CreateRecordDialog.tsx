@@ -63,7 +63,7 @@ export default function CreateRecordDialog({ open, onOpenChange, onSuccess }: Cr
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {}
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           fieldErrors[err.path[0] as string] = err.message
         })
         setErrors(fieldErrors)
@@ -186,3 +186,4 @@ export default function CreateRecordDialog({ open, onOpenChange, onSuccess }: Cr
     </Dialog>
   )
 }
+

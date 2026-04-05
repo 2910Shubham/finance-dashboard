@@ -13,18 +13,28 @@ const updateRecordSchema = z.object({
   notes: z.string().max(500).optional(),
 })
 
+const isErrorWithName = (error: unknown): error is { name: string } => {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    typeof (error as { name?: unknown }).name === 'string'
+  )
+}
+
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } | Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await Promise.resolve(params)
     const authResult = requireRole(request, ['admin', 'analyst', 'viewer'])
     if (authResult instanceof NextResponse) return authResult
 
     await connectDB()
 
     const record = await FinancialRecord.findOne({
-      _id: params.id,
+      _id: id,
       deletedAt: null,
     }).populate('createdBy', 'name email role')
 
@@ -67,9 +77,10 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } | Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await Promise.resolve(params)
     const authResult = requireRole(request, ['admin'])
     if (authResult instanceof NextResponse) return authResult
 
@@ -87,7 +98,7 @@ export async function PATCH(
     if (validatedData.notes !== undefined) allowedUpdates.notes = validatedData.notes
 
     const updatedRecord = await FinancialRecord.findOneAndUpdate(
-      { _id: params.id, deletedAt: null },
+      { _id: id, deletedAt: null },
       allowedUpdates,
       { new: true, runValidators: true }
     ).populate('createdBy', 'name email role')
@@ -127,7 +138,7 @@ export async function PATCH(
         {
           success: false,
           message: 'Validation failed',
-          errors: error.errors.map((err) => ({
+          errors: error.issues.map((err) => ({
             field: err.path.join('.'),
             message: err.message,
             value: err.code,
@@ -137,7 +148,7 @@ export async function PATCH(
       )
     }
 
-    if (error.name === 'ValidationError') {
+    if (isErrorWithName(error) && error.name === 'ValidationError') {
       return NextResponse.json(
         { success: false, message: 'Validation failed' },
         { status: 400 }
@@ -154,9 +165,10 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } | Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await Promise.resolve(params)
     const authResult = requireRole(request, ['admin'])
     if (authResult instanceof NextResponse) return authResult
 
@@ -164,7 +176,7 @@ export async function DELETE(
 
     const deletedAt = new Date()
     const updatedRecord = await FinancialRecord.findOneAndUpdate(
-      { _id: params.id, deletedAt: null },
+      { _id: id, deletedAt: null },
       { deletedAt },
       { new: true }
     )
@@ -192,3 +204,4 @@ export async function DELETE(
     )
   }
 }
+

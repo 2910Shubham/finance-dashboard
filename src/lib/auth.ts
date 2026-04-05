@@ -1,16 +1,20 @@
-import jwt from 'jsonwebtoken'
+import jwt, { type Secret, type SignOptions } from 'jsonwebtoken'
 import { NextResponse, NextRequest } from 'next/server'
 import { AuthToken } from '@/types'
 
-const JWT_SECRET = process.env.JWT_SECRET!
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN!
+const JWT_SECRET = (process.env.JWT_SECRET || '') as Secret
+const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || '1d') as SignOptions['expiresIn']
 
 export function signToken(payload: { id: string; email: string; role: string }): string {
+  if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET is not defined')
+  }
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN })
 }
 
 export function verifyToken(token: string): AuthToken | null {
   try {
+    if (!JWT_SECRET) return null
     return jwt.verify(token, JWT_SECRET) as AuthToken
   } catch {
     return null

@@ -8,6 +8,15 @@ const updateRoleSchema = z.object({
   role: z.enum(['admin', 'analyst', 'viewer']),
 })
 
+const isErrorWithName = (error: unknown): error is { name: string } => {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    typeof (error as { name?: unknown }).name === 'string'
+  )
+}
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: { id: string } | Promise<{ id: string }> }
@@ -65,7 +74,7 @@ export async function PATCH(
         {
           success: false,
           message: 'Validation failed',
-          errors: error.errors.map((err) => ({
+          errors: error.issues.map((err) => ({
             field: err.path.join('.'),
             message: err.message,
             value: err.code,
@@ -75,7 +84,7 @@ export async function PATCH(
       )
     }
 
-    if (error.name === 'ValidationError') {
+    if (isErrorWithName(error) && error.name === 'ValidationError') {
       return NextResponse.json(
         { success: false, message: 'Invalid role value' },
         { status: 400 }
@@ -89,3 +98,4 @@ export async function PATCH(
     )
   }
 }
+
